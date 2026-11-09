@@ -1,28 +1,29 @@
+
 const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema({
     name: {
         type: String,
-        require: true
+        required: true
     },
     email: {
         type: String,
-        require: true,
+        required: true,
         unique: true
     },
-    password:{
+    password: {
         type: String,
-        require: true
+        required: true
     },
-    role:{
-        type :String,
-        enum : ['user','admin'],
+    role: {
+        type: String,
+        enum: ['user', 'admin'],
         default: 'user'
     },
-    isVerified:{
+    isVerified: {
         type: Boolean,
-        default:false
+        default: false
     }
-})
+});
 
-exports = mongoose.model('User', userSchema);
+module.exports = mongoose.model('User', userSchema);

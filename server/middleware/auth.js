@@ -9,7 +9,7 @@ const protect = async (req, res, next) => {
         : null;
 
     if (!token) {
-        return res.status(401).json({ message: 'Not authorized, no token' });
+        return res.status(403).json({ message: 'Not authorized, no token' });
     }
 
     try {
@@ -18,7 +18,7 @@ const protect = async (req, res, next) => {
         req.user = await user.findById(decoded.id).select('-password');
 
         if (!req.user) {
-            return res.status(401).json({ message: 'Not authorized, user not found' });
+            return res.status(403).json({ message: 'Not authorized, user not found' });
         }
 
         next();
