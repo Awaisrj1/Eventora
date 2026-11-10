@@ -42,14 +42,20 @@ exports.bookEvent = async (req, res) => {
         const otpRecord = await OTP.findOne({
             email: req.user.email,
             otp,
-            action: 'event_booking'
+            action: 'event_booking',
+            createdAt: {
+                $gt: new Date(Date.now() - 5 * 60 * 1000)
+            }
         });
 
         if (!otpRecord) {
             return res.status(400).json({ message: 'Invalid OTP' });
         }
 
-        const event = await Event.findById(eventId);
+        const event = await Event.findOne({
+            _id: eventId,
+            isDeleted: { $ne: true }
+        });
 
         if (!event) {
             return res.status(404).json({ message: 'Event not found' });
@@ -63,7 +69,8 @@ exports.bookEvent = async (req, res) => {
 
         const existingBooking = await Booking.findOne({
             userId: req.user._id,
-            eventId: eventId
+            eventId: eventId,
+            status: { $ne: 'cancelled' }
         });
 
         if (existingBooking) {
@@ -86,7 +93,7 @@ exports.bookEvent = async (req, res) => {
         });
 
         res.status(201).json({
-            message: 'Event booked successfully. Please check your email for confirmation.',
+            message: 'Booking created successfully. Please complete payment to proceed.',
             booking: newBooking
         });
 
@@ -94,6 +101,76 @@ exports.bookEvent = async (req, res) => {
         res.status(500).json({ message: error.message });
     }
 };
+
+
+// Pay for booking (Demo Payment)
+exports.payForBooking = async (req, res) => {
+    try {
+        const booking = await Booking.findOneAndUpdate(
+            {
+                _id: req.params.id,
+                userId: req.user._id,
+                status: 'pending',
+                paymentStatus: 'not_paid'
+            },
+            {
+                $set: { paymentStatus: 'paid' }
+            },
+            { new: true }
+        );
+
+        if (!booking) {
+            const existingBooking = await Booking.findOne({
+                _id: req.params.id,
+                userId: req.user._id
+            });
+
+            if (!existingBooking) {
+                return res.status(404).json({
+                    message: 'Booking not found'
+                });
+            }
+
+            return res.status(400).json({
+                message: 'Booking is already paid or cannot be paid'
+            });
+        }
+
+        const event = await Event.findOneAndUpdate(
+            {
+                _id: booking.eventId,
+                isDeleted: { $ne: true },
+                availableSeats: { $gt: 0 }
+            },
+            {
+                $inc: { availableSeats: -1 }
+            },
+            { new: true }
+        );
+
+        if (!event) {
+            booking.paymentStatus = 'not_paid';
+            await booking.save();
+
+            return res.status(400).json({
+                message: 'No available seats for this event'
+            });
+        }
+
+        res.status(200).json({
+            message: 'Payment successful. Waiting for admin approval.',
+            booking
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        });
+    }
+};
+
+
+
 
 // Get my bookings
 exports.getMyBookings = async (req, res) => {
@@ -108,16 +185,9 @@ exports.getMyBookings = async (req, res) => {
 };
 
 // Confirm booking
+
 exports.confirmBooking = async (req, res) => {
     try {
-        const paymentStatus = req.body.paymentStatus;
-
-        if (paymentStatus !== 'paid') {
-            return res.status(400).json({
-                message: 'Payment not completed'
-            });
-        }
-
         const booking = await Booking.findById(req.params.id)
             .populate('eventId')
             .populate('userId');
@@ -128,48 +198,94 @@ exports.confirmBooking = async (req, res) => {
             });
         }
 
-        if (booking.paymentStatus === 'paid') {
+        if (booking.status !== 'pending' || booking.paymentStatus !== 'paid') {
             return res.status(400).json({
-                message: 'Booking already confirmed'
+                message: 'Only pending and paid bookings can be approved'
             });
         }
 
-        const event = await Event.findById(booking.eventId._id);
+        if (booking.isApproved) {
+            return res.status(400).json({message: 'Booking already approved'});
+        }
+
+        const event = await Event.findOne({
+            _id: booking.eventId._id,
+            isDeleted: { $ne: true }
+        });
 
         if (!event) {
             return res.status(404).json({
-                message: 'Event not found'
-            });
-        }
-
-        if (event.availableSeats <= 0) {
-            return res.status(400).json({
-                message: 'No available seats for this event'
+                message: 'Event not found or deleted'
             });
         }
 
         booking.status = 'confirmed';
-        booking.paymentStatus = 'paid';
+        booking.isApproved = true;
+        booking.approvedBy = req.user._id;
+        booking.approvedAt = new Date();
 
         await booking.save();
 
-        event.availableSeats -= 1;
-        await event.save();
-
-        await sendBookingEmail(
-            req.user.email,
-            event.title,
-            booking._id
-        );
+        await sendBookingEmail(booking.userId.email, event.title, booking._id);
 
         res.status(200).json({
-            message: 'Booking confirmed and email sent successfully'
+            message: 'Booking approved and confirmation email sent successfully',
+            booking
         });
 
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(500).json({
+            message: error.message
+        });
     }
 };
+
+// Rejected Reason
+exports.rejectBooking = async (req, res) => {
+    try {
+        const { rejectionReason } = req.body;
+
+        const booking = await Booking.findById(req.params.id);
+
+        if (!booking) {
+            return res.status(404).json({
+                message: 'Booking not found'
+            });
+        }
+
+        if (booking.status !== 'pending' || booking.paymentStatus !== 'paid') {
+            return res.status(400).json({
+                message: 'Only pending and paid bookings can be rejected'
+            });
+        }
+
+        const event = await Event.findById(booking.eventId);
+
+        booking.status = 'cancelled';
+        booking.rejectionReason = rejectionReason || 'Rejected by admin';
+        booking.paymentStatus = 'refunded';
+
+        await booking.save();
+
+        if (event && !event.isDeleted) {
+            event.availableSeats += 1;
+            await event.save();
+        }
+
+        res.status(200).json({
+            message: 'Booking rejected and demo refund recorded',
+            booking
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        });
+    }
+};
+
+
+
 
 // Cancel booking
 exports.cancelBooking = async (req, res) => {
@@ -177,32 +293,44 @@ exports.cancelBooking = async (req, res) => {
         const booking = await Booking.findById(req.params.id);
 
         if (!booking) {
-            return res.status(404).json({message: 'Booking not found'});
+            return res.status(404).json({
+                message: 'Booking not found'
+            });
         }
 
         if (booking.userId.toString() !== req.user._id.toString()) {
-            return res.status(403).json({message: 'Not authorized to cancel this booking'});
+            return res.status(403).json({
+                message: 'Not authorized to cancel this booking'
+            });
         }
 
         if (booking.status === 'cancelled') {
-            return res.status(400).json({message: 'Booking already cancelled'});
+            return res.status(400).json({
+                message: 'Booking already cancelled'
+            });
         }
 
         booking.status = 'cancelled';
-        await booking.save();
 
         if (booking.paymentStatus === 'paid') {
-            const event = await Event.findById(booking.eventId._id);
-            event.availableSeats += 1;
-            await event.save();
+            const event = await Event.findById(booking.eventId);
+
+            if (event && !event.isDeleted) {
+                event.availableSeats += 1;
+                await event.save();
+            }
         }
-    
-        await booking.remove();
+
+        await booking.save();
+
         res.status(200).json({
-            message: 'Booking cancelled successfully'
+            message: 'Booking cancelled successfully',
+            booking
         });
 
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(500).json({
+            message: error.message
+        });
     }
 };

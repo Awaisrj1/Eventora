@@ -17,8 +17,25 @@ const bookingSchema = new mongoose.Schema({
     },
     paymentStatus: {
         type: String,
-        enum: ['not_paid', 'paid'],
+        enum: ['not_paid', 'paid', 'refunded'],
         default: 'not_paid'
+    },
+    isApproved: {
+        type: Boolean,
+        default: false
+    },
+    rejectionReason: {
+        type: String,
+        default: ''
+    },
+    approvedBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        default: null
+    },
+    approvedAt: {
+        type: Date,
+        default: null
     },
     amount:{
         type: Number,
