@@ -11,6 +11,15 @@ const transporter = nodemailer.createTransport({
     }
 });
 
+// check SMTP connection
+transporter.verify((error, success) => {
+    if (error) {
+        console.log('SMTP ERROR:', error);
+    } else {
+        console.log('SMTP Server is ready');
+    }
+});
+
 // function to send booking confirmation email
 const sendBookingEmail = async (userEmail, userName, eventTitle) => {
     try{
@@ -135,8 +144,8 @@ exports.sendOTPEmail = async (email, otp, type) => {
 
 
     } catch (error) {
-        console.error(`Error sending OTP email to ${email} for ${type}:`, error);
-        throw new Error('Failed to send OTP email');
-    }
+    console.error('OTP EMAIL ERROR:', error);
+    throw error;
+}
     
 }
