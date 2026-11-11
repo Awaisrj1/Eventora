@@ -149,4 +149,107 @@ exports.sendOTPEmail = async (email, otp, type) => {
 }
     
 }
+
+// Function to send booking cancellation email
+const sendCancellationEmail = async (userEmail, userName, eventTitle, refundStatus) => {
+    try {
+        const mailOptions = {
+            from: process.env.EMAIL_USER,
+            to: userEmail,
+            subject: `Booking Cancelled - ${eventTitle}`,
+            html: `
+                <div style="font-family: Arial, sans-serif; padding: 25px; background: #f4f4f7;">
+                    <div style="max-width: 550px; margin: auto; background: white; border-radius: 12px; overflow: hidden;">
+
+                        <div style="background: #111827; padding: 25px; text-align: center;">
+                            <h1 style="color: white; margin: 0;">Eventora</h1>
+                            <p style="color: #d1d5db;">Make Every Event Memorable</p>
+                        </div>
+
+                        <div style="padding: 30px;">
+                            <h2 style="color: #dc2626;">Booking Cancelled</h2>
+
+                            <p>Dear ${userName},</p>
+
+                            <p>Your booking has been successfully cancelled.</p>
+
+                            <p><strong>Event:</strong> ${eventTitle}</p>
+                            <p><strong>Booking Status:</strong> Cancelled</p>
+                            <p><strong>Payment Status:</strong> ${refundStatus}</p>
+
+                            <p>Thank you for choosing Eventora. We hope to see you at another event!</p>
+
+                            <p>Best regards,<br>The Eventora Team</p>
+                        </div>
+                    </div>
+                </div>
+            `
+        };
+
+        await transporter.sendMail(mailOptions);
+
+        console.log(`Cancellation email sent to ${userEmail}`);
+    } catch (error) {
+        console.error('Cancellation email error:', error);
+        throw error;
+    }
+};
+
+// Function to send booking rejection email
+const sendRejectionEmail = async (
+    userEmail,
+    userName,
+    eventTitle,
+    rejectionReason
+) => {
+    try {
+        const mailOptions = {
+            from: process.env.EMAIL_USER,
+            to: userEmail,
+            subject: `Booking Rejected - ${eventTitle}`,
+            html: `
+                <div style="font-family: Arial, sans-serif; padding: 25px; background: #f4f4f7;">
+                    <div style="max-width: 550px; margin: auto; background: white; border-radius: 12px; overflow: hidden;">
+
+                        <div style="background: #111827; padding: 25px; text-align: center;">
+                            <h1 style="color: white; margin: 0;">Eventora</h1>
+                            <p style="color: #d1d5db;">Make Every Event Memorable</p>
+                        </div>
+
+                        <div style="padding: 30px;">
+                            <h2 style="color: #dc2626;">Booking Rejected</h2>
+
+                            <p>Dear ${userName},</p>
+
+                            <p>Unfortunately, your booking has been rejected by our administration.</p>
+
+                            <p><strong>Event:</strong> ${eventTitle}</p>
+                            <p><strong>Booking Status:</strong> Rejected</p>
+                            <p><strong>Payment Status:</strong> Refunded (Demo)</p>
+
+                            <div style="background: #fef2f2; padding: 15px; border-radius: 8px;">
+                                <strong>Rejection Reason:</strong>
+                                <p>${rejectionReason}</p>
+                            </div>
+
+                            <p>We apologize for the inconvenience. Thank you for choosing Eventora.</p>
+
+                            <p>Best regards,<br>The Eventora Team</p>
+                        </div>
+                    </div>
+                </div>
+            `
+        };
+
+        await transporter.sendMail(mailOptions);
+
+        console.log(`Rejection email sent to ${userEmail}`);
+    } catch (error) {
+        console.error('Rejection email error:', error);
+        throw error;
+    }
+};
+
+exports.sendRejectionEmail = sendRejectionEmail;
+exports.sendCancellationEmail = sendCancellationEmail;
 exports.sendBookingEmail = sendBookingEmail;

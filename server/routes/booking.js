@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const {protect , admin} = require('../middleware/auth');
-const {bookEvent , sendBookingOTP , getMyBookings , confirmBooking , cancelBooking , payForBooking, rejectBooking} = require('../controllers/bookingController');
+const {bookEvent , sendBookingOTP , getMyBookings , confirmBooking , cancelBooking , payForBooking, rejectBooking ,getAllBookings} = require('../controllers/bookingController');
 
 // @route booking functions
 // @route book an event
@@ -10,6 +10,8 @@ router.post('/', protect , bookEvent);
 router.post('/send-otp', protect, sendBookingOTP);
 // @route get my bookings
 router.get('/my' , protect , getMyBookings);
+// @route get all bookings || admin only
+router.get('/all', protect, admin, getAllBookings);
 // @route only logged-in user can make payment
 router.post('/:id/pay', protect, payForBooking);
 // @route confirm booking || admin only

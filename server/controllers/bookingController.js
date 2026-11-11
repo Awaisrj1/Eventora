@@ -1,8 +1,7 @@
-
 const Booking = require('../models/Bookings');
 const OTP = require('../models/OTP');
 const Event = require('../models/Event');
-const { sendOTPEmail, sendBookingEmail } = require('../utils/mail');
+const { sendOTPEmail, sendBookingEmail, sendCancellationEmail, sendRejectionEmail } = require('../utils/mail');
 
 const generateOTP = () => {
     return Math.floor(100000 + Math.random() * 900000).toString();
@@ -170,6 +169,23 @@ exports.payForBooking = async (req, res) => {
 };
 
 
+// Get all bookings (Admin only)
+exports.getAllBookings = async (req, res) => {
+    try {
+        const bookings = await Booking.find()
+            .populate('userId', 'name email')
+            .populate('eventId', 'title date location ticketPrice')
+            .sort({ createdAt: -1 });
+
+        res.status(200).json(bookings);
+
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        });
+    }
+};
+
 
 
 // Get my bookings
@@ -245,7 +261,9 @@ exports.rejectBooking = async (req, res) => {
     try {
         const { rejectionReason } = req.body;
 
-        const booking = await Booking.findById(req.params.id);
+        const booking = await Booking.findById(req.params.id)
+            .populate('userId', 'name email')
+            .populate('eventId');
 
         if (!booking) {
             return res.status(404).json({
@@ -259,10 +277,11 @@ exports.rejectBooking = async (req, res) => {
             });
         }
 
-        const event = await Event.findById(booking.eventId);
+        const event = booking.eventId;
+        const reason = rejectionReason || 'Rejected by admin';
 
         booking.status = 'cancelled';
-        booking.rejectionReason = rejectionReason || 'Rejected by admin';
+        booking.rejectionReason = reason;
         booking.paymentStatus = 'refunded';
 
         await booking.save();
@@ -270,6 +289,18 @@ exports.rejectBooking = async (req, res) => {
         if (event && !event.isDeleted) {
             event.availableSeats += 1;
             await event.save();
+        }
+
+        // Send rejection email to user
+        try {
+            await sendRejectionEmail(
+                booking.userId.email,
+                booking.userId.name,
+                event?.title || 'Event',
+                reason
+            );
+        } catch (emailError) {
+            console.error('Rejection email could not be sent:', emailError);
         }
 
         res.status(200).json({
@@ -285,12 +316,14 @@ exports.rejectBooking = async (req, res) => {
 };
 
 
-
-
 // Cancel booking
 exports.cancelBooking = async (req, res) => {
+    
     try {
-        const booking = await Booking.findById(req.params.id);
+        console.log('🔥 CANCEL BOOKING CONTROLLER HIT');
+        const booking = await Booking.findById(req.params.id)
+            .populate('userId', 'name email')
+            .populate('eventId');
 
         if (!booking) {
             return res.status(404).json({
@@ -298,7 +331,7 @@ exports.cancelBooking = async (req, res) => {
             });
         }
 
-        if (booking.userId.toString() !== req.user._id.toString()) {
+        if (booking.userId._id.toString() !== req.user._id.toString()) {
             return res.status(403).json({
                 message: 'Not authorized to cancel this booking'
             });
@@ -312,16 +345,34 @@ exports.cancelBooking = async (req, res) => {
 
         booking.status = 'cancelled';
 
+        let refundStatus = 'Not Applicable';
+
         if (booking.paymentStatus === 'paid') {
-            const event = await Event.findById(booking.eventId);
+            const event = booking.eventId;
 
             if (event && !event.isDeleted) {
                 event.availableSeats += 1;
                 await event.save();
             }
+
+            booking.paymentStatus = 'refunded';
+            refundStatus = 'Refunded (Demo)';
         }
 
         await booking.save();
+
+        // Send cancellation email
+        try {
+            console.log('Sending cancellation email to:', booking.userId.email);
+            await sendCancellationEmail(
+                booking.userId.email,
+                booking.userId.name,
+                booking.eventId.title,
+                refundStatus
+            );
+        } catch (emailError) {
+            console.error('Cancellation email could not be sent:', emailError);
+        }
 
         res.status(200).json({
             message: 'Booking cancelled successfully',

@@ -44,7 +44,7 @@ const eventSchema = new mongoose.Schema({
     },
     isDeleted:{
         type: Boolean,
-        deafult: false
+        default: false
     }
 }, {timestamps: true});
 

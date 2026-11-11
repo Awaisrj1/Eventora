@@ -17,6 +17,12 @@ app.use('/api/auth' , authRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/bookings', bookingRoutes);
 
+app.use((req, res, next) => {
+    if (req.method === 'DELETE') {
+        console.log('DELETE REQUEST RECEIVED:', req.originalUrl);
+    }
+    next();
+});
 
 // connect to MONGODB
 mongoose.connect(process.env.MONGODB_URI)
