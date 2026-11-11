@@ -226,7 +226,7 @@ exports.confirmBooking = async (req, res) => {
 
         await booking.save();
 
-        await sendBookingEmail(booking.userId.email, event.title, booking._id);
+        await sendBookingEmail(booking.userId.email, booking.userId.name, event.title);
 
         res.status(200).json({
             message: 'Booking approved and confirmation email sent successfully',

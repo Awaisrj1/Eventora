@@ -149,3 +149,4 @@ exports.sendOTPEmail = async (email, otp, type) => {
 }
     
 }
+exports.sendBookingEmail = sendBookingEmail;
