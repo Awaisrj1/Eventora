@@ -1,14 +1,8 @@
-
 import { useState } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import axios from "axios";
-import {
-  Ticket,
-  Mail,
-  ShieldCheck,
-  ArrowRight,
-  Sparkles,
-} from "lucide-react";
+import API_URL from "../config/api";
+import { Ticket, Mail, ShieldCheck, ArrowRight, Sparkles } from "lucide-react";
 
 function VerifyOTP() {
   const navigate = useNavigate();
@@ -25,10 +19,10 @@ function VerifyOTP() {
     setLoading(true);
 
     try {
-      const response = await axios.post(
-        "http://localhost:5000/api/auth/verify-otp",
-        { email, otp }
-      );
+      const response = await axios.post(`${API_URL}/api/auth/verify-otp`, {
+        email,
+        otp,
+      });
 
       const { token, role, name, _id } = response.data;
 
@@ -40,14 +34,12 @@ function VerifyOTP() {
           name,
           email,
           role,
-        })
+        }),
       );
 
       navigate("/");
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Invalid OTP. Please try again."
-      );
+      setError(err.response?.data?.message || "Invalid OTP. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -55,13 +47,11 @@ function VerifyOTP() {
 
   return (
     <div className="min-h-screen bg-[#14213D] text-[#F4EDE0] flex items-center justify-center px-4 sm:px-6 py-10 relative overflow-hidden">
-
       {/* Background effects */}
       <div className="absolute -top-32 -left-32 w-96 h-96 bg-[#FF6B5B]/10 rounded-full blur-[100px] pointer-events-none" />
       <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-blue-400/10 rounded-full blur-[100px] pointer-events-none" />
 
       <div className="w-full max-w-md relative z-10">
-
         {/* Logo */}
         <Link
           to="/"
@@ -78,7 +68,6 @@ function VerifyOTP() {
 
         {/* Verification Card */}
         <div className="bg-[#1B2B49]/90 backdrop-blur-xl border border-[#F4EDE0]/10 rounded-3xl p-6 sm:p-9 shadow-2xl shadow-black/20">
-
           <div className="flex justify-center mb-6">
             <div className="w-20 h-20 rounded-3xl bg-[#FF6B5B]/10 border border-[#FF6B5B]/20 flex items-center justify-center">
               <ShieldCheck size={38} className="text-[#FF6B5B]" />
@@ -101,7 +90,6 @@ function VerifyOTP() {
           </div>
 
           <form onSubmit={handleVerify} className="space-y-5">
-
             {/* Email */}
             <div>
               <label className="block text-sm font-semibold text-[#F4EDE0]/80 mb-2">
@@ -173,7 +161,6 @@ function VerifyOTP() {
         >
           ← Back to Home
         </Link>
-
       </div>
     </div>
   );

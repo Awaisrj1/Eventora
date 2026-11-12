@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import ManageEvents from "./ManageEvents";
-
+import API_URL from "../config/api";
 import {
   LayoutDashboard,
   Ticket,
@@ -42,7 +42,7 @@ function AdminDashboard() {
       setError("");
 
       const response = await axios.get(
-        "http://localhost:5000/api/bookings/all",
+        `${API_URL}/api/bookings/all`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -74,7 +74,7 @@ function AdminDashboard() {
       setProcessingId(id);
 
       await axios.put(
-        `http://localhost:5000/api/bookings/${id}/confirm`,
+        `${API_URL}/api/bookings/${id}/confirm`,
         {},
         {
           headers: {
@@ -100,7 +100,7 @@ function AdminDashboard() {
       setProcessingId(id);
 
       await axios.put(
-        `http://localhost:5000/api/bookings/${id}/reject`,
+         `${API_URL}/api/bookings/${id}/reject`,
         { rejectionReason: reason },
         {
           headers: {

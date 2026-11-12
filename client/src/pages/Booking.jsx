@@ -1,7 +1,7 @@
-
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import axios from "axios";
+import API_URL from "../config/api";
 import {
   Ticket,
   CalendarDays,
@@ -34,9 +34,7 @@ function Booking() {
 
     const fetchEvent = async () => {
       try {
-        const response = await axios.get(
-          `http://localhost:5000/api/events/${id}`
-        );
+        const response = await axios.get(`${API_URL}/api/events/${id}`);
         setEvent(response.data.event || response.data);
       } catch (err) {
         setError("Unable to load event details.");
@@ -53,13 +51,13 @@ function Booking() {
 
     try {
       const response = await axios.post(
-        "http://localhost:5000/api/bookings/send-otp",
+         `${API_URL}/api/bookings/send-otp`,
         { eventId: id },
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        },
       );
 
       setOtpSent(true);
@@ -79,7 +77,7 @@ function Booking() {
 
     try {
       const response = await axios.post(
-        "http://localhost:5000/api/bookings",
+         `${API_URL}/api/bookings`,
         {
           eventId: id,
           otp,
@@ -88,7 +86,7 @@ function Booking() {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        },
       );
 
       const booking = response.data.booking;
@@ -104,7 +102,7 @@ function Booking() {
       setError(
         err.response?.data?.message ||
           err.message ||
-          "Booking failed. Please try again."
+          "Booking failed. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -133,12 +131,10 @@ function Booking() {
 
   return (
     <div className="min-h-screen bg-[#14213D] text-[#F4EDE0] relative overflow-x-clip">
-
       {/* Background effects */}
       <div className="absolute top-0 right-0 w-80 h-80 bg-[#FF6B5B]/10 rounded-full blur-[120px] pointer-events-none" />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 relative z-10">
-
         <Link
           to={`/events/${id}`}
           className="inline-flex items-center gap-2 text-[#F4EDE0]/60 hover:text-[#FF6B5B] mb-9 transition"
@@ -164,10 +160,8 @@ function Booking() {
         </div>
 
         <div className="grid lg:grid-cols-2 gap-6 lg:gap-8">
-
           {/* Event Summary */}
           <div className="bg-[#1B2B49]/90 backdrop-blur-xl border border-[#F4EDE0]/10 rounded-3xl p-6 sm:p-8 shadow-xl">
-
             <div className="w-14 h-14 rounded-2xl bg-[#FF6B5B]/10 border border-[#FF6B5B]/20 flex items-center justify-center mb-7">
               <Ticket size={27} className="text-[#FF6B5B]" />
             </div>
@@ -181,7 +175,6 @@ function Booking() {
             </h2>
 
             <div className="space-y-6">
-
               <div className="flex items-center gap-4">
                 <div className="w-11 h-11 rounded-xl bg-[#14213D] flex items-center justify-center shrink-0">
                   <CalendarDays className="text-[#FF6B5B]" size={21} />
@@ -219,7 +212,6 @@ function Booking() {
                   </p>
                 </div>
               </div>
-
             </div>
 
             <div className="border-t border-[#F4EDE0]/10 mt-8 pt-6 flex items-center justify-between gap-3">
@@ -234,7 +226,6 @@ function Booking() {
 
           {/* OTP Verification */}
           <div className="bg-[#1B2B49]/90 backdrop-blur-xl border border-[#F4EDE0]/10 rounded-3xl p-6 sm:p-8 shadow-xl">
-
             <div className="w-14 h-14 rounded-2xl bg-[#FF6B5B]/10 border border-[#FF6B5B]/20 flex items-center justify-center mb-7">
               <ShieldCheck size={28} className="text-[#FF6B5B]" />
             </div>
@@ -248,7 +239,8 @@ function Booking() {
             </h2>
 
             <p className="text-[#F4EDE0]/55 text-sm leading-7 mb-8">
-              Verify your email address with a one-time password to confirm your booking.
+              Verify your email address with a one-time password to confirm your
+              booking.
             </p>
 
             {!otpSent ? (
@@ -261,7 +253,6 @@ function Booking() {
               </button>
             ) : (
               <form onSubmit={handleConfirmBooking} className="space-y-5">
-
                 <div>
                   <label className="block text-sm font-semibold text-[#F4EDE0]/80 mb-3">
                     Enter 6-Digit OTP
@@ -272,9 +263,7 @@ function Booking() {
                     inputMode="numeric"
                     maxLength={6}
                     value={otp}
-                    onChange={(e) =>
-                      setOtp(e.target.value.replace(/\D/g, ""))
-                    }
+                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
                     placeholder="Enter OTP"
                     className="w-full bg-[#14213D] border border-[#F4EDE0]/10 rounded-xl px-4 py-4 outline-none text-center tracking-[10px] text-xl font-bold text-[#F4EDE0] placeholder:text-[#F4EDE0]/30 focus:border-[#FF6B5B]/70 focus:ring-2 focus:ring-[#FF6B5B]/10 transition"
                     required
@@ -315,10 +304,10 @@ function Booking() {
 
             <div className="border-t border-[#F4EDE0]/10 mt-8 pt-6">
               <p className="text-xs text-[#F4EDE0]/40 text-center leading-6">
-                Your booking will proceed to payment after successful OTP verification.
+                Your booking will proceed to payment after successful OTP
+                verification.
               </p>
             </div>
-
           </div>
         </div>
       </div>

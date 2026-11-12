@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import axios from "axios";
+import API_URL from "../config/api";
 import {
   Plus,
   Pencil,
@@ -17,7 +18,7 @@ import {
   Clock,
 } from "lucide-react";
 
-const API_URL = "http://localhost:5000/api/events";
+const EVENTS_API = `${API_URL}/api/events`;
 
 const initialForm = {
   title: "",
@@ -44,7 +45,7 @@ function ManageEvents() {
   const fetchEvents = async () => {
     try {
       setLoading(true);
-      const response = await axios.get(API_URL);
+      const response = await axios.get(EVENTS_API);
       setEvents(response.data);
       setError("");
     } catch (err) {
@@ -110,10 +111,10 @@ function ManageEvents() {
       };
 
       if (editingId) {
-        await axios.put(`${API_URL}/${editingId}`, payload, config);
+        await axios.put(`${EVENTS_API}/${editingId}`, payload, config);
         alert("Event updated successfully!");
       } else {
-        await axios.post(API_URL, payload, config);
+        await axios.post(EVENTS_API, payload, config);
         alert("Event added successfully!");
       }
 
@@ -139,7 +140,7 @@ function ManageEvents() {
     if (!confirmed) return;
 
     try {
-      await axios.delete(`${API_URL}/${id}`, {
+      await axios.delete(`${EVENTS_API}/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },

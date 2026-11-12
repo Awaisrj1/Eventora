@@ -1,7 +1,7 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
+import API_URL from "../config/api";
 import {
   Ticket,
   CalendarDays,
@@ -30,19 +30,16 @@ function MyBookings() {
       setLoading(true);
       setError("");
 
-      const response = await axios.get(
-        "http://localhost:5000/api/bookings/my",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await axios.get(`${API_URL}/api/bookings/my`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       setBookings(response.data);
     } catch (error) {
       setError(
-        error.response?.data?.message || "Failed to load your bookings."
+        error.response?.data?.message || "Failed to load your bookings.",
       );
     } finally {
       setLoading(false);
@@ -60,7 +57,7 @@ function MyBookings() {
 
   const handleCancel = async (id) => {
     const confirmed = window.confirm(
-      "Are you sure you want to cancel this booking?"
+      "Are you sure you want to cancel this booking?",
     );
 
     if (!confirmed) return;
@@ -68,7 +65,7 @@ function MyBookings() {
     try {
       setCancellingId(id);
 
-      await axios.delete(`http://localhost:5000/api/bookings/${id}`, {
+      await axios.delete(`${API_URL}/api/bookings/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -97,7 +94,6 @@ function MyBookings() {
 
   return (
     <div className="min-h-screen bg-[#14213D] text-[#F4EDE0] relative overflow-x-clip">
-
       {/* Background effects */}
       <div className="fixed top-0 right-0 w-96 h-96 bg-[#FF6B5B]/10 rounded-full blur-[120px] pointer-events-none" />
       <div className="fixed bottom-0 left-0 w-80 h-80 bg-blue-400/10 rounded-full blur-[120px] pointer-events-none" />
@@ -105,7 +101,6 @@ function MyBookings() {
       {/* Navbar */}
       <nav className="sticky top-0 z-50 border-b border-[#F4EDE0]/10 bg-[#14213D]/85 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex justify-between items-center">
-
           <Link to="/" className="flex items-center gap-3">
             <div className="bg-[#FF6B5B] text-[#14213D] p-2.5 rounded-xl">
               <Ticket size={22} />
@@ -115,9 +110,7 @@ function MyBookings() {
               <h1 className="text-xl font-extrabold tracking-tight">
                 Eventora
               </h1>
-              <p className="text-xs text-[#F4EDE0]/50">
-                My Bookings
-              </p>
+              <p className="text-xs text-[#F4EDE0]/50">My Bookings</p>
             </div>
           </Link>
 
@@ -133,7 +126,6 @@ function MyBookings() {
       </nav>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-12 relative z-10">
-
         {/* Page Heading */}
         <div className="mb-9">
           <div className="flex items-center gap-2 text-[#FF6B5B] text-xs font-bold uppercase tracking-[2px] mb-3">
@@ -154,9 +146,7 @@ function MyBookings() {
         <div className="flex justify-between items-center gap-3 mb-7">
           <p className="text-[#F4EDE0]/55 text-sm">
             Total bookings:{" "}
-            <span className="text-[#F4EDE0] font-bold">
-              {bookings.length}
-            </span>
+            <span className="text-[#F4EDE0] font-bold">{bookings.length}</span>
           </p>
 
           <button
@@ -172,33 +162,29 @@ function MyBookings() {
         {/* Loading */}
         {loading ? (
           <div className="text-center py-24">
-            <Loader2 size={35} className="animate-spin text-[#FF6B5B] mx-auto mb-4" />
-            <p className="text-[#F4EDE0]/55">
-              Loading your bookings...
-            </p>
+            <Loader2
+              size={35}
+              className="animate-spin text-[#FF6B5B] mx-auto mb-4"
+            />
+            <p className="text-[#F4EDE0]/55">Loading your bookings...</p>
           </div>
-
         ) : error ? (
-
           /* Error */
           <div className="bg-red-400/10 border border-red-400/20 rounded-2xl p-6 text-red-300">
             {error}
           </div>
-
         ) : bookings.length === 0 ? (
-
           /* Empty State */
           <div className="bg-[#1B2B49]/80 backdrop-blur-xl border border-[#F4EDE0]/10 rounded-3xl p-10 sm:p-14 text-center">
             <div className="w-20 h-20 mx-auto rounded-2xl bg-[#FF6B5B]/10 flex items-center justify-center mb-6">
               <Ticket size={40} className="text-[#FF6B5B]" />
             </div>
 
-            <h3 className="text-2xl font-extrabold">
-              No Bookings Yet
-            </h3>
+            <h3 className="text-2xl font-extrabold">No Bookings Yet</h3>
 
             <p className="text-[#F4EDE0]/50 mt-3 mb-7 text-sm">
-              You haven't booked any events yet. Your next experience is waiting!
+              You haven't booked any events yet. Your next experience is
+              waiting!
             </p>
 
             <Link
@@ -209,12 +195,9 @@ function MyBookings() {
               Explore Events
             </Link>
           </div>
-
         ) : (
-
           /* Booking Cards */
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-
             {bookings.map((booking) => {
               const event = booking.eventId;
 
@@ -223,10 +206,8 @@ function MyBookings() {
                   key={booking._id}
                   className="bg-[#1B2B49]/85 backdrop-blur-xl border border-[#F4EDE0]/10 rounded-2xl p-5 sm:p-6 hover:border-[#FF6B5B]/30 transition-all duration-300 shadow-lg"
                 >
-
                   {/* Card Header */}
                   <div className="flex justify-between items-start gap-3 mb-6">
-
                     <div className="min-w-0">
                       <h3 className="text-lg sm:text-xl font-extrabold break-words">
                         {event?.title || "Event unavailable"}
@@ -246,7 +227,6 @@ function MyBookings() {
 
                   {/* Event Details */}
                   <div className="space-y-4 text-sm text-[#F4EDE0]/65">
-
                     <p className="flex items-center gap-3">
                       <CalendarDays
                         size={18}
@@ -259,24 +239,19 @@ function MyBookings() {
                     </p>
 
                     <p className="flex items-center gap-3">
-                      <MapPin
-                        size={18}
-                        className="text-[#FF6B5B] shrink-0"
-                      />
+                      <MapPin size={18} className="text-[#FF6B5B] shrink-0" />
 
                       {event?.location || "Location unavailable"}
                     </p>
 
                     <p className="flex items-center gap-3">
-                      <Clock
-                        size={18}
-                        className="text-[#FF6B5B] shrink-0"
-                      />
+                      <Clock size={18} className="text-[#FF6B5B] shrink-0" />
 
                       <span>
                         Payment:{" "}
                         <span className="capitalize text-[#F4EDE0]">
-                          {booking.paymentStatus?.replace("_", " ") || "Unknown"}
+                          {booking.paymentStatus?.replace("_", " ") ||
+                            "Unknown"}
                         </span>
                       </span>
                     </p>
@@ -284,7 +259,6 @@ function MyBookings() {
 
                   {/* Price & Actions */}
                   <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 border-t border-[#F4EDE0]/10 mt-6 pt-5">
-
                     <div>
                       <p className="text-xs text-[#F4EDE0]/40 mb-1">
                         Ticket Amount
@@ -296,7 +270,6 @@ function MyBookings() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-3">
-
                       {booking.status === "confirmed" && (
                         <span className="flex items-center gap-1.5 text-green-400 text-xs font-bold">
                           <CheckCircle size={16} />
@@ -341,11 +314,9 @@ function MyBookings() {
                       </p>
                     </div>
                   )}
-
                 </div>
               );
             })}
-
           </div>
         )}
       </main>

@@ -20,6 +20,7 @@ import Booking from "./pages/Booking";
 import Payment from "./pages/Payment";
 import AdminDashboard from "./pages/AdminDashboard";
 import MyBookings from "./pages/MyBookings";
+import API_URL from "./config/api";
 
 function Home() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -41,7 +42,7 @@ function Home() {
   useEffect(() => {
     const fetchEvents = async () => {
       try {
-        const response = await axios.get("http://localhost:5000/api/events");
+        const response = await axios.get(`${API_URL}/api/events`);
         setEvents(response.data);
       } catch (err) {
         setError("Unable to load events. Please try again.");

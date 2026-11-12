@@ -1,7 +1,7 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import API_URL from "../config/api";
 import {
   Ticket,
   User,
@@ -39,10 +39,7 @@ function Register() {
     setLoading(true);
 
     try {
-      await axios.post(
-        "http://localhost:5000/api/auth/register",
-        formData
-      );
+      await axios.post(`${API_URL}/api/auth/register`, formData);
 
       navigate("/verify-otp", {
         state: { email: formData.email },
@@ -51,7 +48,7 @@ function Register() {
       setError(
         err.response?.data?.message ||
           err.response?.data?.error ||
-          "Registration failed. Please try again."
+          "Registration failed. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -60,13 +57,11 @@ function Register() {
 
   return (
     <div className="min-h-screen bg-[#14213D] text-[#F4EDE0] flex items-center justify-center px-4 sm:px-6 py-10 relative overflow-hidden">
-
       {/* Background effects */}
       <div className="absolute -top-32 -left-32 w-96 h-96 bg-[#FF6B5B]/10 rounded-full blur-[100px] pointer-events-none" />
       <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-blue-400/10 rounded-full blur-[100px] pointer-events-none" />
 
       <div className="w-full max-w-md relative z-10">
-
         {/* Logo */}
         <Link
           to="/"
@@ -83,7 +78,6 @@ function Register() {
 
         {/* Register Card */}
         <div className="bg-[#1B2B49]/90 backdrop-blur-xl border border-[#F4EDE0]/10 rounded-3xl p-6 sm:p-9 shadow-2xl shadow-black/20">
-
           <div className="mb-7">
             <div className="inline-flex items-center gap-2 text-[#FF6B5B] text-xs font-bold uppercase tracking-[2px] mb-4">
               <Sparkles size={15} />
@@ -100,7 +94,6 @@ function Register() {
           </div>
 
           <form onSubmit={handleRegister} className="space-y-5">
-
             {/* Full Name */}
             <div>
               <label className="block text-sm font-semibold text-[#F4EDE0]/80 mb-2">
@@ -208,7 +201,6 @@ function Register() {
         >
           ← Back to Home
         </Link>
-
       </div>
     </div>
   );

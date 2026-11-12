@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
 import axios from "axios";
+import API_URL from "../config/api";
 import {
   CreditCard,
   Ticket,
@@ -35,7 +36,7 @@ function Payment() {
       const token = localStorage.getItem("token");
 
       const response = await axios.post(
-        `http://localhost:5000/api/bookings/${id}/pay`,
+        `${API_URL}/api/bookings/${id}/pay`,
         {},
         {
           headers: {
