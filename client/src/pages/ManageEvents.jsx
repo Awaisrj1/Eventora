@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import axios from "axios";
 import {
@@ -8,8 +9,12 @@ import {
   MapPin,
   Ticket,
   X,
-  Image,
+  Image as ImageIcon,
   Loader2,
+  Sparkles,
+  LayoutGrid,
+  ArrowUpRight,
+  Clock,
 } from "lucide-react";
 
 const API_URL = "http://localhost:5000/api/events";
@@ -119,7 +124,7 @@ function ManageEvents() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          "Something went wrong. Please try again.",
+          "Something went wrong. Please try again."
       );
     } finally {
       setSaving(false);
@@ -128,7 +133,7 @@ function ManageEvents() {
 
   const handleDelete = async (id) => {
     const confirmed = window.confirm(
-      "Are you sure you want to delete this event?",
+      "Are you sure you want to delete this event?"
     );
 
     if (!confirmed) return;
@@ -154,107 +159,135 @@ function ManageEvents() {
     setError("");
   };
 
+  const inputClass =
+    "w-full bg-[#14213D]/5 border border-[#14213D]/10 rounded-xl px-4 py-3.5 text-[#14213D] placeholder:text-[#14213D]/35 outline-none transition-all focus:border-[#FF6B5B] focus:ring-4 focus:ring-[#FF6B5B]/10";
+
+  const labelClass =
+    "block text-sm font-semibold text-[#14213D] mb-2";
+
   return (
-    <div className="space-y-8 text-white">
+    <div className="space-y-7 text-[#14213D]">
+
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h2 className="text-2xl sm:text-3xl font-bold">Manage Events</h2>
-          <p className="text-gray-400 mt-2 text-sm">
-            Create, update and manage your events.
-          </p>
+      <div className="relative overflow-hidden rounded-3xl bg-[#14213D] p-6 sm:p-8 text-[#F4EDE0] shadow-xl">
+        <div className="absolute -right-12 -top-20 w-64 h-64 rounded-full bg-[#FF6B5B]/15 blur-3xl" />
+        <div className="absolute -bottom-20 right-1/3 w-56 h-56 rounded-full bg-[#F4EDE0]/10 blur-3xl" />
+
+        <div className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#F4EDE0]/15 bg-white/10 px-3 py-1.5 text-xs text-[#F4EDE0]/80 mb-4">
+              <Sparkles size={14} className="text-[#FF6B5B]" />
+              Event Management Studio
+            </div>
+
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+              Manage Events
+            </h2>
+
+            <p className="text-[#F4EDE0]/65 text-sm mt-2 max-w-md">
+              Create experiences, manage your events and keep everything organized.
+            </p>
+          </div>
+
+          <button
+            onClick={openAddForm}
+            className="group inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#FF6B5B] text-white font-bold shadow-lg shadow-[#FF6B5B]/20 hover:bg-[#ff5948] hover:-translate-y-0.5 transition-all duration-300"
+          >
+            <Plus size={19} />
+            Add New Event
+            <ArrowUpRight size={17} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+          </button>
         </div>
 
-        <button
-          onClick={openAddForm}
-          className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:opacity-90 transition font-semibold"
-        >
-          <Plus size={19} />
-          Add New Event
-        </button>
+        <div className="relative mt-7 pt-5 border-t border-white/10 flex items-center gap-3 text-sm text-[#F4EDE0]/65">
+          <LayoutGrid size={17} className="text-[#FF6B5B]" />
+          <span>
+            Total Events:
+            <strong className="text-white ml-2">{events.length}</strong>
+          </span>
+          <span className="w-1 h-1 rounded-full bg-[#FF6B5B]" />
+          <span>Eventora Admin</span>
+        </div>
       </div>
 
       {/* Add / Edit Form */}
       {showForm && (
-        <div className="bg-[#111225] border border-violet-500/20 rounded-2xl p-5 sm:p-7">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-xl font-bold">
-              {editingId ? "Edit Event" : "Create New Event"}
-            </h3>
+        <div className="bg-white border border-[#14213D]/10 rounded-3xl shadow-xl shadow-[#14213D]/5 overflow-hidden">
+          <div className="bg-[#14213D] px-5 sm:px-7 py-5 flex items-center justify-between">
+            <div>
+              <div className="flex items-center gap-2 text-[#FF6B5B] text-xs font-bold uppercase tracking-widest mb-1">
+                <Sparkles size={14} />
+                Event Studio
+              </div>
+
+              <h3 className="text-xl font-bold text-[#F4EDE0]">
+                {editingId ? "Edit Event" : "Create New Event"}
+              </h3>
+            </div>
 
             <button
               onClick={closeForm}
-              className="p-2 rounded-lg bg-white/5 hover:bg-white/10"
+              className="p-2.5 rounded-xl bg-white/10 text-white hover:bg-[#FF6B5B] transition-colors"
             >
               <X size={20} />
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="p-5 sm:p-7 space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div>
-                <label className="block text-sm text-gray-300 mb-2">
-                  Event Title
-                </label>
+                <label className={labelClass}>Event Title</label>
                 <input
                   type="text"
                   name="title"
                   value={form.title}
                   onChange={handleChange}
                   required
-                  className="w-full bg-[#080914] border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-violet-500"
+                  className={inputClass}
                   placeholder="Enter event title"
                 />
               </div>
 
               <div>
-                <label className="block text-sm text-gray-300 mb-2">
-                  Category
-                </label>
+                <label className={labelClass}>Category</label>
                 <input
                   type="text"
                   name="category"
                   value={form.category}
                   onChange={handleChange}
                   required
-                  className="w-full bg-[#080914] border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-violet-500"
+                  className={inputClass}
                   placeholder="Music, Technology, Business..."
                 />
               </div>
 
               <div>
-                <label className="block text-sm text-gray-300 mb-2">
-                  Event Date
-                </label>
+                <label className={labelClass}>Event Date</label>
                 <input
                   type="date"
                   name="date"
                   value={form.date}
                   onChange={handleChange}
                   required
-                  className="w-full bg-[#080914] border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-violet-500"
+                  className={inputClass}
                 />
               </div>
 
               <div>
-                <label className="block text-sm text-gray-300 mb-2">
-                  Location
-                </label>
+                <label className={labelClass}>Location</label>
                 <input
                   type="text"
                   name="location"
                   value={form.location}
                   onChange={handleChange}
                   required
-                  className="w-full bg-[#080914] border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-violet-500"
+                  className={inputClass}
                   placeholder="Lahore, Pakistan"
                 />
               </div>
 
               <div>
-                <label className="block text-sm text-gray-300 mb-2">
-                  Total Seats
-                </label>
+                <label className={labelClass}>Total Seats</label>
                 <input
                   type="number"
                   name="totalSeats"
@@ -263,21 +296,19 @@ function ManageEvents() {
                   required
                   min="1"
                   disabled={!!editingId}
-                  className="w-full bg-[#080914] border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-violet-500 disabled:opacity-50"
+                  className={`${inputClass} disabled:opacity-50 disabled:cursor-not-allowed`}
                   placeholder="Enter total seats"
                 />
+
                 {editingId && (
-                  <p className="text-xs text-gray-500 mt-1">
-                    Seat count editing will be enabled after updating the
-                    backend seat logic.
+                  <p className="text-xs text-[#14213D]/50 mt-2">
+                    Seat count editing will be enabled after updating the backend seat logic.
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="block text-sm text-gray-300 mb-2">
-                  Ticket Price (Rs.)
-                </label>
+                <label className={labelClass}>Ticket Price (Rs.)</label>
                 <input
                   type="number"
                   name="ticketPrice"
@@ -285,35 +316,31 @@ function ManageEvents() {
                   onChange={handleChange}
                   required
                   min="0"
-                  className="w-full bg-[#080914] border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-violet-500"
+                  className={inputClass}
                   placeholder="Enter ticket price"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm text-gray-300 mb-2">
-                Event Description
-              </label>
+              <label className={labelClass}>Event Description</label>
               <textarea
                 name="description"
                 value={form.description}
                 onChange={handleChange}
                 required
                 rows="4"
-                className="w-full bg-[#080914] border border-white/10 rounded-xl px-4 py-3 outline-none focus:border-violet-500 resize-none"
+                className={`${inputClass} resize-none`}
                 placeholder="Describe your event..."
               />
             </div>
 
             <div>
-              <label className="block text-sm text-gray-300 mb-2">
-                Event Image URL
-              </label>
+              <label className={labelClass}>Event Image URL</label>
               <div className="relative">
-                <Image
+                <ImageIcon
                   size={18}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 text-[#14213D]/40"
                 />
                 <input
                   type="url"
@@ -321,25 +348,30 @@ function ManageEvents() {
                   value={form.imageUrl}
                   onChange={handleChange}
                   required
-                  className="w-full bg-[#080914] border border-white/10 rounded-xl pl-11 pr-4 py-3 outline-none focus:border-violet-500"
+                  className={`${inputClass} pl-11`}
                   placeholder="https://example.com/image.jpg"
                 />
               </div>
             </div>
 
-            {error && <p className="text-red-400 text-sm">{error}</p>}
+            {error && (
+              <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+                {error}
+              </div>
+            )}
 
-            <div className="flex flex-col sm:flex-row gap-3">
+            <div className="flex flex-col sm:flex-row gap-3 pt-2">
               <button
                 type="submit"
                 disabled={saving}
-                className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:opacity-90 disabled:opacity-50 rounded-xl py-3 font-semibold"
+                className="flex-1 flex items-center justify-center gap-2 bg-[#FF6B5B] hover:bg-[#ff5948] disabled:opacity-50 text-white rounded-xl py-3.5 font-bold shadow-lg shadow-[#FF6B5B]/15 transition-all"
               >
                 {saving ? (
                   <Loader2 size={18} className="animate-spin" />
                 ) : (
                   <Plus size={18} />
                 )}
+
                 {saving
                   ? "Saving..."
                   : editingId
@@ -350,7 +382,7 @@ function ManageEvents() {
               <button
                 type="button"
                 onClick={closeForm}
-                className="px-6 py-3 rounded-xl bg-white/5 hover:bg-white/10"
+                className="px-7 py-3.5 rounded-xl border border-[#14213D]/15 text-[#14213D] font-semibold hover:bg-[#14213D]/5 transition-colors"
               >
                 Cancel
               </button>
@@ -361,28 +393,65 @@ function ManageEvents() {
 
       {/* Events List */}
       <div>
-        <h3 className="text-xl font-bold mb-5">All Events ({events.length})</h3>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h3 className="text-xl font-bold">All Events</h3>
+            <p className="text-sm text-[#14213D]/50 mt-1">
+              Your complete event collection
+            </p>
+          </div>
+
+          <span className="inline-flex items-center gap-2 w-fit px-4 py-2 rounded-full bg-[#14213D]/5 text-[#14213D] text-sm font-semibold">
+            <CalendarDays size={15} />
+            {events.length} Events
+          </span>
+        </div>
 
         {loading ? (
-          <div className="flex justify-center py-16">
-            <Loader2 className="animate-spin text-violet-400" size={32} />
+          <div className="flex flex-col items-center justify-center py-20 bg-white rounded-3xl border border-[#14213D]/10">
+            <Loader2 className="animate-spin text-[#FF6B5B]" size={34} />
+            <p className="text-sm text-[#14213D]/50 mt-3">
+              Loading events...
+            </p>
+          </div>
+        ) : error && events.length === 0 ? (
+          <div className="text-center py-16 bg-white rounded-3xl border border-red-200">
+            <p className="text-red-500 font-semibold">{error}</p>
+            <button
+              onClick={fetchEvents}
+              className="mt-4 px-5 py-2.5 rounded-xl bg-[#14213D] text-white text-sm font-semibold hover:bg-[#20365d] transition"
+            >
+              Try Again
+            </button>
           </div>
         ) : events.length === 0 ? (
-          <div className="text-center py-16 bg-[#111225] rounded-2xl border border-white/5">
-            <CalendarDays size={40} className="mx-auto text-gray-500 mb-3" />
-            <p className="text-gray-300 font-semibold">No events found</p>
-            <p className="text-gray-500 text-sm mt-1">
+          <div className="text-center py-16 bg-white rounded-3xl border border-[#14213D]/10">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-[#14213D]/5 flex items-center justify-center mb-4">
+              <CalendarDays size={30} className="text-[#14213D]/40" />
+            </div>
+            <p className="text-[#14213D] font-bold text-lg">
+              No events found
+            </p>
+            <p className="text-[#14213D]/50 text-sm mt-2">
               Add your first event to get started.
             </p>
+
+            <button
+              onClick={openAddForm}
+              className="mt-5 inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#FF6B5B] text-white font-semibold hover:bg-[#ff5948] transition"
+            >
+              <Plus size={18} />
+              Create First Event
+            </button>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
             {events.map((event) => (
               <div
                 key={event._id}
-                className="bg-[#111225] border border-white/10 rounded-2xl overflow-hidden hover:border-violet-500/40 transition"
+                className="group bg-white border border-[#14213D]/10 rounded-3xl overflow-hidden shadow-sm hover:shadow-xl hover:shadow-[#14213D]/10 hover:-translate-y-1 transition-all duration-300"
               >
-                <div className="h-44 bg-[#080914]">
+                <div className="relative h-48 bg-[#14213D] overflow-hidden">
                   <img
                     src={
                       event.category === "Music"
@@ -394,49 +463,67 @@ function ManageEvents() {
                             : "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=900"
                     }
                     alt={event.title}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   />
+
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#14213D]/85 via-transparent to-[#14213D]/10" />
+
+                  <span className="absolute top-4 left-4 text-xs font-bold px-3 py-1.5 rounded-full bg-[#F4EDE0] text-[#14213D] shadow-lg">
+                    {event.category}
+                  </span>
+
+                  <div className="absolute bottom-4 left-4 right-4">
+                    <p className="text-white/70 text-xs font-medium uppercase tracking-wider mb-1">
+                      Featured Event
+                    </p>
+                    <h4 className="text-white font-bold text-xl line-clamp-1">
+                      {event.title}
+                    </h4>
+                  </div>
                 </div>
 
                 <div className="p-5">
-                  <div className="flex items-start justify-between gap-3 mb-3">
-                    <h4 className="font-bold text-lg">{event.title}</h4>
-                    <span className="text-xs px-3 py-1 rounded-full bg-violet-500/15 text-violet-300 whitespace-nowrap">
-                      {event.category}
-                    </span>
-                  </div>
-
-                  <p className="text-gray-400 text-sm line-clamp-2 mb-4">
+                  <p className="text-[#14213D]/60 text-sm line-clamp-2 min-h-10 mb-5">
                     {event.description}
                   </p>
 
-                  <div className="space-y-2 text-sm text-gray-400">
-                    <p className="flex items-center gap-2">
-                      <CalendarDays size={16} className="text-violet-400" />
+                  <div className="space-y-3 text-sm">
+                    <p className="flex items-center gap-3 text-[#14213D]/70">
+                      <span className="w-9 h-9 rounded-xl bg-[#14213D]/5 flex items-center justify-center shrink-0">
+                        <CalendarDays size={16} className="text-[#FF6B5B]" />
+                      </span>
                       {new Date(event.date).toLocaleDateString()}
                     </p>
 
-                    <p className="flex items-center gap-2">
-                      <MapPin size={16} className="text-violet-400" />
-                      {event.location}
+                    <p className="flex items-center gap-3 text-[#14213D]/70">
+                      <span className="w-9 h-9 rounded-xl bg-[#14213D]/5 flex items-center justify-center shrink-0">
+                        <MapPin size={16} className="text-[#FF6B5B]" />
+                      </span>
+                      <span className="line-clamp-1">{event.location}</span>
                     </p>
 
-                    <p className="flex items-center gap-2">
-                      <Ticket size={16} className="text-violet-400" />
-                      {event.availableSeats} / {event.totalSeats} seats
-                      available
+                    <p className="flex items-center gap-3 text-[#14213D]/70">
+                      <span className="w-9 h-9 rounded-xl bg-[#14213D]/5 flex items-center justify-center shrink-0">
+                        <Ticket size={16} className="text-[#FF6B5B]" />
+                      </span>
+                      {event.availableSeats} / {event.totalSeats} seats available
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-white/10 mt-5 pt-4">
-                    <p className="font-bold text-violet-300">
-                      Rs. {event.ticketPrice}
-                    </p>
+                  <div className="flex items-center justify-between border-t border-[#14213D]/10 mt-5 pt-4">
+                    <div>
+                      <p className="text-[10px] uppercase tracking-wider text-[#14213D]/45 font-bold">
+                        Ticket Price
+                      </p>
+                      <p className="text-xl font-extrabold text-[#14213D] mt-0.5">
+                        Rs. {event.ticketPrice}
+                      </p>
+                    </div>
 
                     <div className="flex gap-2">
                       <button
                         onClick={() => handleEdit(event)}
-                        className="p-2.5 rounded-lg bg-blue-500/10 text-blue-400 hover:bg-blue-500/20"
+                        className="p-3 rounded-xl bg-[#14213D]/5 text-[#14213D] hover:bg-[#14213D] hover:text-white transition-all"
                         title="Edit Event"
                       >
                         <Pencil size={17} />
@@ -444,7 +531,7 @@ function ManageEvents() {
 
                       <button
                         onClick={() => handleDelete(event._id)}
-                        className="p-2.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20"
+                        className="p-3 rounded-xl bg-[#FF6B5B]/10 text-[#FF6B5B] hover:bg-[#FF6B5B] hover:text-white transition-all"
                         title="Delete Event"
                       >
                         <Trash2 size={17} />

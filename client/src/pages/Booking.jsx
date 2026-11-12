@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import axios from "axios";
@@ -9,6 +10,7 @@ import {
   ShieldCheck,
   CheckCircle,
   Loader2,
+  Sparkles,
 } from "lucide-react";
 
 function Booking() {
@@ -33,7 +35,7 @@ function Booking() {
     const fetchEvent = async () => {
       try {
         const response = await axios.get(
-          `http://localhost:5000/api/events/${id}`,
+          `http://localhost:5000/api/events/${id}`
         );
         setEvent(response.data.event || response.data);
       } catch (err) {
@@ -57,7 +59,7 @@ function Booking() {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        },
+        }
       );
 
       setOtpSent(true);
@@ -86,7 +88,7 @@ function Booking() {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        },
+        }
       );
 
       const booking = response.data.booking;
@@ -102,7 +104,7 @@ function Booking() {
       setError(
         err.response?.data?.message ||
           err.message ||
-          "Booking failed. Please try again.",
+          "Booking failed. Please try again."
       );
     } finally {
       setLoading(false);
@@ -111,17 +113,18 @@ function Booking() {
 
   if (!event && !error) {
     return (
-      <div className="min-h-screen bg-[#080914] text-white flex items-center justify-center">
-        <Loader2 className="animate-spin text-violet-400" size={35} />
+      <div className="min-h-screen bg-[#14213D] text-[#F4EDE0] flex flex-col items-center justify-center gap-4">
+        <Loader2 className="animate-spin text-[#FF6B5B]" size={38} />
+        <p className="text-[#F4EDE0]/60">Loading booking details...</p>
       </div>
     );
   }
 
   if (error && !event) {
     return (
-      <div className="min-h-screen bg-[#080914] text-white flex flex-col items-center justify-center px-4">
-        <p className="text-red-400 mb-5">{error}</p>
-        <Link to="/" className="text-violet-400">
+      <div className="min-h-screen bg-[#14213D] text-[#F4EDE0] flex flex-col items-center justify-center px-4">
+        <p className="text-red-300 mb-5">{error}</p>
+        <Link to="/" className="text-[#FF6B5B] hover:underline">
           Back to Home
         </Link>
       </div>
@@ -129,93 +132,138 @@ function Booking() {
   }
 
   return (
-    <div className="min-h-screen bg-[#080914] text-white px-4 sm:px-6 py-8 sm:py-12">
-      <div className="max-w-5xl mx-auto">
+    <div className="min-h-screen bg-[#14213D] text-[#F4EDE0] relative overflow-x-clip">
+
+      {/* Background effects */}
+      <div className="absolute top-0 right-0 w-80 h-80 bg-[#FF6B5B]/10 rounded-full blur-[120px] pointer-events-none" />
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 relative z-10">
+
         <Link
           to={`/events/${id}`}
-          className="inline-flex items-center gap-2 text-gray-400 hover:text-white mb-8 transition"
+          className="inline-flex items-center gap-2 text-[#F4EDE0]/60 hover:text-[#FF6B5B] mb-9 transition"
         >
           <ArrowLeft size={18} />
           Back to Event
         </Link>
 
-        <div className="mb-8">
-          <p className="text-violet-400 font-semibold text-sm mb-2">
-            EVENTORA BOOKING
-          </p>
+        {/* Heading */}
+        <div className="mb-9">
+          <div className="inline-flex items-center gap-2 text-[#FF6B5B] font-bold text-xs uppercase tracking-[2px] mb-3">
+            <Sparkles size={15} />
+            Eventora Booking
+          </div>
 
           <h1 className="text-3xl sm:text-4xl font-extrabold">
-            Confirm Your Booking
+            Confirm Your <span className="text-[#FF6B5B]">Booking.</span>
           </h1>
 
-          <p className="text-gray-400 mt-3">
+          <p className="text-[#F4EDE0]/55 mt-3 text-sm sm:text-base">
             Complete the verification process to reserve your seat.
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-6 lg:gap-10">
+        <div className="grid lg:grid-cols-2 gap-6 lg:gap-8">
+
           {/* Event Summary */}
-          <div className="bg-[#131525] border border-white/10 rounded-3xl p-6 sm:p-8">
-            <div className="w-14 h-14 rounded-2xl bg-violet-600/20 flex items-center justify-center mb-6">
-              <Ticket size={28} className="text-violet-400" />
+          <div className="bg-[#1B2B49]/90 backdrop-blur-xl border border-[#F4EDE0]/10 rounded-3xl p-6 sm:p-8 shadow-xl">
+
+            <div className="w-14 h-14 rounded-2xl bg-[#FF6B5B]/10 border border-[#FF6B5B]/20 flex items-center justify-center mb-7">
+              <Ticket size={27} className="text-[#FF6B5B]" />
             </div>
 
-            <p className="text-sm text-violet-400 font-semibold mb-2">
+            <p className="text-xs text-[#FF6B5B] font-bold tracking-[2px] mb-3">
               EVENT DETAILS
             </p>
 
-            <h2 className="text-2xl font-bold mb-6">{event.title}</h2>
+            <h2 className="text-2xl sm:text-3xl font-extrabold mb-7">
+              {event.title}
+            </h2>
 
-            <div className="space-y-5 text-gray-300">
-              <div className="flex items-center gap-3">
-                <CalendarDays className="text-violet-400" size={20} />
-                <span>{new Date(event.date).toLocaleDateString()}</span>
+            <div className="space-y-6">
+
+              <div className="flex items-center gap-4">
+                <div className="w-11 h-11 rounded-xl bg-[#14213D] flex items-center justify-center shrink-0">
+                  <CalendarDays className="text-[#FF6B5B]" size={21} />
+                </div>
+                <div>
+                  <p className="text-[#F4EDE0]/45 text-xs mb-1">Event Date</p>
+                  <p className="font-semibold text-sm sm:text-base">
+                    {new Date(event.date).toLocaleDateString()}
+                  </p>
+                </div>
               </div>
 
-              <div className="flex items-center gap-3">
-                <MapPin className="text-violet-400" size={20} />
-                <span>{event.location}</span>
+              <div className="flex items-center gap-4">
+                <div className="w-11 h-11 rounded-xl bg-[#14213D] flex items-center justify-center shrink-0">
+                  <MapPin className="text-[#FF6B5B]" size={21} />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[#F4EDE0]/45 text-xs mb-1">Location</p>
+                  <p className="font-semibold text-sm sm:text-base break-words">
+                    {event.location}
+                  </p>
+                </div>
               </div>
 
-              <div className="flex items-center gap-3">
-                <Ticket className="text-violet-400" size={20} />
-                <span>{event.availableSeats} seats available</span>
+              <div className="flex items-center gap-4">
+                <div className="w-11 h-11 rounded-xl bg-[#14213D] flex items-center justify-center shrink-0">
+                  <Ticket className="text-[#FF6B5B]" size={21} />
+                </div>
+                <div>
+                  <p className="text-[#F4EDE0]/45 text-xs mb-1">
+                    Available Seats
+                  </p>
+                  <p className="font-semibold text-sm sm:text-base">
+                    {event.availableSeats}
+                  </p>
+                </div>
               </div>
+
             </div>
 
-            <div className="border-t border-white/10 mt-8 pt-6 flex items-center justify-between">
-              <span className="text-gray-400">Ticket Price</span>
-              <span className="text-2xl font-extrabold text-violet-400">
+            <div className="border-t border-[#F4EDE0]/10 mt-8 pt-6 flex items-center justify-between gap-3">
+              <span className="text-[#F4EDE0]/55 text-sm">
+                Total Ticket Price
+              </span>
+              <span className="text-2xl sm:text-3xl font-extrabold text-[#FF6B5B]">
                 Rs. {event.ticketPrice}
               </span>
             </div>
           </div>
 
           {/* OTP Verification */}
-          <div className="bg-[#131525] border border-white/10 rounded-3xl p-6 sm:p-8">
-            <div className="w-14 h-14 rounded-2xl bg-fuchsia-600/20 flex items-center justify-center mb-6">
-              <ShieldCheck size={28} className="text-fuchsia-400" />
+          <div className="bg-[#1B2B49]/90 backdrop-blur-xl border border-[#F4EDE0]/10 rounded-3xl p-6 sm:p-8 shadow-xl">
+
+            <div className="w-14 h-14 rounded-2xl bg-[#FF6B5B]/10 border border-[#FF6B5B]/20 flex items-center justify-center mb-7">
+              <ShieldCheck size={28} className="text-[#FF6B5B]" />
             </div>
 
-            <h2 className="text-2xl font-bold mb-3">Email Verification</h2>
+            <p className="text-xs text-[#FF6B5B] font-bold tracking-[2px] mb-3">
+              SECURE CHECKOUT
+            </p>
 
-            <p className="text-gray-400 text-sm leading-6 mb-8">
-              Verify your email address with a one-time password to confirm your
-              booking.
+            <h2 className="text-2xl sm:text-3xl font-extrabold mb-3">
+              Email Verification
+            </h2>
+
+            <p className="text-[#F4EDE0]/55 text-sm leading-7 mb-8">
+              Verify your email address with a one-time password to confirm your booking.
             </p>
 
             {!otpSent ? (
               <button
                 onClick={handleSendOTP}
                 disabled={loading || event.availableSeats <= 0}
-                className="w-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 disabled:opacity-50 py-4 rounded-xl font-bold transition"
+                className="w-full bg-[#FF6B5B] hover:bg-[#ff8173] disabled:opacity-50 text-[#14213D] py-4 rounded-xl font-extrabold transition-all hover:shadow-lg hover:shadow-[#FF6B5B]/20"
               >
                 {loading ? "Sending OTP..." : "Send Booking OTP"}
               </button>
             ) : (
               <form onSubmit={handleConfirmBooking} className="space-y-5">
+
                 <div>
-                  <label className="block text-sm text-gray-300 mb-3">
+                  <label className="block text-sm font-semibold text-[#F4EDE0]/80 mb-3">
                     Enter 6-Digit OTP
                   </label>
 
@@ -224,9 +272,11 @@ function Booking() {
                     inputMode="numeric"
                     maxLength={6}
                     value={otp}
-                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+                    onChange={(e) =>
+                      setOtp(e.target.value.replace(/\D/g, ""))
+                    }
                     placeholder="Enter OTP"
-                    className="w-full bg-[#080914] border border-white/10 rounded-xl px-4 py-4 outline-none text-center tracking-[10px] text-xl font-bold focus:border-violet-500"
+                    className="w-full bg-[#14213D] border border-[#F4EDE0]/10 rounded-xl px-4 py-4 outline-none text-center tracking-[10px] text-xl font-bold text-[#F4EDE0] placeholder:text-[#F4EDE0]/30 focus:border-[#FF6B5B]/70 focus:ring-2 focus:ring-[#FF6B5B]/10 transition"
                     required
                   />
                 </div>
@@ -234,7 +284,7 @@ function Booking() {
                 <button
                   type="submit"
                   disabled={loading || otp.length !== 6}
-                  className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 disabled:opacity-50 py-4 rounded-xl font-bold transition"
+                  className="w-full flex items-center justify-center gap-2 bg-[#FF6B5B] hover:bg-[#ff8173] disabled:opacity-50 text-[#14213D] py-4 rounded-xl font-extrabold transition-all hover:shadow-lg hover:shadow-[#FF6B5B]/20"
                 >
                   {loading ? "Confirming..." : "Confirm Booking"}
                   {!loading && <CheckCircle size={19} />}
@@ -244,7 +294,7 @@ function Booking() {
                   type="button"
                   onClick={handleSendOTP}
                   disabled={loading}
-                  className="w-full text-sm text-violet-400 hover:text-violet-300 transition"
+                  className="w-full text-sm text-[#FF6B5B] hover:text-[#ff9387] font-semibold transition"
                 >
                   Resend OTP
                 </button>
@@ -252,20 +302,23 @@ function Booking() {
             )}
 
             {message && (
-              <p className="mt-5 text-green-400 text-sm bg-green-500/10 border border-green-500/20 p-3 rounded-lg">
+              <p className="mt-5 text-green-300 text-sm bg-green-500/10 border border-green-500/20 p-3 rounded-xl">
                 {message}
               </p>
             )}
 
             {error && event && (
-              <p className="mt-5 text-red-400 text-sm bg-red-500/10 border border-red-500/20 p-3 rounded-lg">
+              <p className="mt-5 text-red-300 text-sm bg-red-500/10 border border-red-500/20 p-3 rounded-xl">
                 {error}
               </p>
             )}
 
-            <p className="text-xs text-gray-500 mt-8 text-center">
-              Your booking will be confirmed after successful OTP verification.
-            </p>
+            <div className="border-t border-[#F4EDE0]/10 mt-8 pt-6">
+              <p className="text-xs text-[#F4EDE0]/40 text-center leading-6">
+                Your booking will proceed to payment after successful OTP verification.
+              </p>
+            </div>
+
           </div>
         </div>
       </div>
