@@ -43,7 +43,11 @@ function Home() {
     const fetchEvents = async () => {
       try {
         const response = await axios.get(`${API_URL}/api/events`);
-        setEvents(response.data);
+        setEvents(
+          Array.isArray(response.data)
+            ? response.data
+            : response.data.events || [],
+        );
       } catch (err) {
         setError("Unable to load events. Please try again.");
         console.error(err);
